@@ -28,7 +28,12 @@ function typeWrapped(onPath: boolean): string {
  * the input isn't a keyboard they can't, so they aren't offered.
  */
 export function openLines(url: string, keys = true): string[] {
-  return [`iMessage Wrapped is open in your browser: ${url}`, keys ? 'Keep this window open. Press o to reopen the page, q to quit.' : 'Keep this window open.']
+  return [
+    `iMessage Wrapped is open in your browser: ${url}`,
+    keys ? 'Keep this window open. Press o to reopen the page, q to quit.' : 'Keep this window open.',
+    // The page keeps the link's key out of its address bar, so an address copied from there opens without it.
+    'Using a different browser? Paste that whole link into it.',
+  ]
 }
 
 /** A question needs an answer from the keyboard, and the input isn't one (piped or redirected). */

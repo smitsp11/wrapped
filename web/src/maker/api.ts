@@ -28,12 +28,23 @@ export type Built = { ids: string[]; failed: { title: string; message: string }[
 /** Every call carries this run's token; the local server refuses anything without it. */
 export const headers = { 'x-wrapped-token': token, 'content-type': 'application/json' }
 
+/**
+ * The app is running but refused this page's key (403). The token only reaches the tab the app opened, so this is
+ * the address copied into another browser, or a tab left from an earlier run. Not the same as the app having closed.
+ */
+export class NoKeyError extends Error {
+  constructor() {
+    super('The app answered 403.')
+  }
+}
+
 export async function api<T>(pathname: string, body?: unknown): Promise<T> {
   const res = await fetch(pathname, {
     method: body === undefined ? 'GET' : 'POST',
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+  if (res.status === 403) throw new NoKeyError()
   if (!res.ok) throw new Error(`The app answered ${res.status}.`)
   return (res.status === 204 ? undefined : await res.json()) as T
 }

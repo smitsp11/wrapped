@@ -104,6 +104,7 @@ describe('copy', () => {
     expect(openLines('http://127.0.0.1:1/?t=x')).toEqual([
       'iMessage Wrapped is open in your browser: http://127.0.0.1:1/?t=x',
       'Keep this window open. Press o to reopen the page, q to quit.',
+      'Using a different browser? Paste that whole link into it.',
     ])
   })
   it('says why it stopped and how to come back', () => {

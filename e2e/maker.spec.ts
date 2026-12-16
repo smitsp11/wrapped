@@ -553,6 +553,21 @@ test('close: when the app stops on its own (q in the terminal), the page says it
   await expect(page.getByText('iMessage Wrapped is closed.')).toBeVisible({ timeout: 10_000 })
 })
 
+test('no key: an address copied into another browser says to paste the Terminal link, not that the app closed', async ({ page }) => {
+  await mockApi(page)
+  // The running app refuses a page without this run's key (src/app/server.ts).
+  await page.route('**/api/state', (r) => r.fulfill({ status: 403 }))
+  await page.route('**/api/session', (r) => r.fulfill({ status: 403 }))
+  await page.goto('/maker.html')
+  await expect(page.getByRole('heading', { name: 'Open this page with the link in Terminal' })).toBeVisible()
+  await expect(page.getByText('paste it into this browser')).toBeVisible()
+  // keepAlive gives up after two tries about a second apart; it must not turn this into "closed".
+  await page.waitForTimeout(3000)
+  await expect(page.getByText('iMessage Wrapped is closed.')).toHaveCount(0)
+  await expect(page.getByText('Something went wrong')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Close iMessage Wrapped' })).toBeHidden()
+})
+
 // ---------- Saving a page from the preview ----------
 
 test('wrap: "save ↓" works in the preview too, without turning its page', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { escapeHtml } from '../slides'
-import { api, describeError, type State } from './api'
+import { api, describeError, NoKeyError, type State } from './api'
 import { renderHome } from './home'
 import { keepAlive } from './keepAlive'
 import { renderWrap } from './wrap'
@@ -30,18 +30,33 @@ async function start(): Promise<void> {
     else renderHome(app, state)
   } catch (err) {
     if (!isCurrent()) return
+    if (err instanceof NoKeyError) return showNoKey()
     app.innerHTML = `<section class="panel"><h2>Something went wrong</h2><p>${escapeHtml(describeError(err))}</p><p>Go back to the terminal, press q, then type <code>wrapped</code> again.</p></section>`
   }
 }
 
-/** The app has stopped: say so, and stop every page from drawing over it. */
-function showClosed(): void {
+/** This page is done: show `panel`, hide the Close link, and stop every page from drawing over it. */
+function end(panel: string): void {
   if (closed) return
   closed = true
   view++
   app.onclick = app.onchange = app.oninput = null
   closeLink.hidden = true
-  app.innerHTML = `<section class="panel closed"><h2>iMessage Wrapped is closed.</h2><p>Run <code>wrapped</code> in Terminal to open it again.</p></section>`
+  app.innerHTML = panel
+}
+
+/** The app has stopped. */
+function showClosed(): void {
+  end(`<section class="panel closed"><h2>iMessage Wrapped is closed.</h2><p>Run <code>wrapped</code> in Terminal to open it again.</p></section>`)
+}
+
+/** The app is running, but this tab doesn't have its key: most often the address was copied into another browser. */
+function showNoKey(): void {
+  end(
+    `<section class="panel closed"><h2>Open this page with the link in Terminal</h2>` +
+      `<p>iMessage Wrapped is running, but this tab doesn't have its private key. That happens when the address is copied from another browser: the key isn't part of the address you see.</p>` +
+      `<p>In Terminal, copy the whole link after <q>open in your browser:</q> (it ends in <code>?t=</code> and a long code) and paste it into this browser.</p></section>`,
+  )
 }
 
 closeLink.addEventListener('click', async () => {
@@ -56,4 +71,4 @@ closeLink.addEventListener('click', async () => {
 
 window.addEventListener('hashchange', () => void start())
 void start()
-void keepAlive(showClosed)
+void keepAlive(showClosed, showNoKey)

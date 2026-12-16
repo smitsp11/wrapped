@@ -231,8 +231,9 @@ async function runInBrowser(session: Session, updateCheck: Promise<Update | null
   try {
     const app = startServer({ site: SITE, session, appDir: APP_DIR, openMessages: openNewMessage, update: () => update, media, count: counter(SITE) })
     openBrowser(app.url)
-    const [opened, keys] = copy.openLines(app.url, Boolean(process.stdin.isTTY && process.stdin.setRawMode))
+    const [opened, keys, otherBrowser] = copy.openLines(app.url, Boolean(process.stdin.isTTY && process.stdin.setRawMode))
     log.success(fit(opened!))
+    log.message(fit(otherBrowser!))
     log.message(fit(keys!))
     void updateCheck.then((found) => {
       update = found
